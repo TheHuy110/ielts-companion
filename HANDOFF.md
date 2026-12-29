@@ -9,7 +9,7 @@ Personal IELTS Academic companion site, target band 7-8. One user, one Windows d
 - examinai tried on one Writing Task 2 essay: two runs, all 6s except grammar 7 on the second.
 
 ## Blockers
-- Pages source appears to be "Deploy from a branch" (a branch build runs after ours). User: Settings → Pages → Source: GitHub Actions, then redeploy and check the live site.
+- None. Pages source set to GitHub Actions; user to confirm the live site.
 
 ## Rejected ideas
 - Extending the old site; own mock tests first; leaderboard, lessons, beginner material.
@@ -18,4 +18,4 @@ Personal IELTS Academic companion site, target band 7-8. One user, one Windows d
 
 ## Next step
 1. Log the baseline week (user).
-2. Phase 3: Speaking record-and-grade with Gemini (own API key kept in the browser; pronunciation scoring needs testing).
+2. Improve phases 1 and 2 (discuss first). Phase 3 (Speaking with Gemini) is parked.

@@ -6,4 +6,4 @@ Personal IELTS Academic study companion (target band 7-8). Static site, no build
 - Data lives in one browser's localStorage. Export a backup regularly.
 - Run locally: `python -m http.server -d public`, then open http://localhost:8000
 - Test: `npm test`
-- Deploy: Cloudflare Workers Builds, deploy command `npx wrangler deploy`
+- Deploy: every push to `main` publishes `public/` to GitHub Pages (Settings → Pages → Source: GitHub Actions). `wrangler.jsonc` keeps Cloudflare as a later option.

@@ -8,7 +8,7 @@ Personal IELTS Academic companion site, target band 7-8. One user, one Windows d
 - examinai tried on one Writing Task 2 essay: two runs, all 6s except grammar 7 on the second.
 
 ## Blockers
-- Cloudflare has to be connected to the repo once (user).
+- GitHub Pages has to be enabled once: Settings → Pages → Source: GitHub Actions (user).
 
 ## Rejected ideas
 - Extending the old site; own mock tests first; leaderboard, lessons, beginner material.

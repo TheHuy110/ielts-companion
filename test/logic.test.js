@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as L from '../public/logic.js';
+
+const w = (date, grammar, mistakes = []) => ({ skill: 'writing2', date, mistakes, scores: { task: 6, coherence: 6, lexical: 6, grammar } });
+
+test('dateKey uses the local day', () => {
+  assert.equal(L.dateKey(new Date(2026, 11, 30, 0, 5)), '2026-12-30');
+});
+
+test('streak skips an idle Sunday but not an idle weekday', () => {
+  const s = { ...L.emptyState(), done: { '2027-01-02': ['a'], '2027-01-04': ['b'] } };
+  assert.equal(L.streak(s, new Date(2027, 0, 4)), 2); // Sat, (Sun), Mon
+  assert.equal(L.streak(s, new Date(2027, 0, 5)), 2); // today not done yet
+  assert.equal(L.streak(s, new Date(2027, 0, 6)), 0); // Tuesday missed
+  assert.equal(L.streak(L.emptyState(), new Date(2027, 0, 4)), 0);
+});
+
+test('averages use the five newest results', () => {
+  const logs = [w('2027-01-01', 1), ...[2, 3, 4, 5, 6].map((d) => w(`2027-01-0${d}`, 7))];
+  assert.equal(L.criterionAverages(logs, ['writing2', 'writing1']).find((c) => c.key === 'grammar').avg, 7);
+});
+
+test('next steps name the lowest criterion and most repeated mistake', () => {
+  const logs = [w('2027-01-01', 5, ['memorised']), w('2027-01-02', 5, ['memorised', 'spelling'])];
+  const [a, b] = L.nextSteps(logs, ['writing2', 'writing1']);
+  assert.match(a, /Lowest: Grammar \(5\.0\)/);
+  assert.match(b, /memorised phrases/);
+});
+
+test('calendar starts at the next Monday-Saturday slot', () => {
+  const url = new URL(L.calendarUrl('19:00', 'https://x.test', new Date(2027, 0, 2, 20, 0))); // Saturday evening
+  assert.equal(url.searchParams.get('dates'), '20270104T190000/20270104T200000');
+});
+
+test('import rejects foreign or broken files', () => {
+  for (const bad of [null, [], {}, { version: 1, logs: [{}], done: {} }]) assert.throws(() => L.parseState(bad));
+  const ok = { ...L.emptyState(), logs: [w('2027-01-01', 6)] };
+  assert.deepEqual(L.parseState(JSON.parse(JSON.stringify(ok))), ok);
+});

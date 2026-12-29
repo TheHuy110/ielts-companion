@@ -1,0 +1,13 @@
+# IELTS Companion
+
+Static HTML/CSS/JS in `public/`, no build step, no dependencies. `npm test` runs the logic tests.
+
+- Discuss before building. Keep answers concise, in English.
+- Scout open-source projects before writing something new.
+- Bulk content: Claude writes a Gemini prompt, the user runs it, Claude audits.
+- Do not copy code from examinai (no license seen).
+
+# Learned Rules
+- Use local dates (`dateKey`), never `toISOString()`, for day keys.
+- Keep pure logic in `public/logic.js` so it stays testable without a browser.
+- Changing the saved data shape needs a `version` bump and a migration in `parseState`.

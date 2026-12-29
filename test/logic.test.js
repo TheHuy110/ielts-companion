@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as L from '../public/logic.js';
+import { LIBRARY } from '../public/library.js';
+import { MISTAKES } from '../public/content.js';
 
 const w = (date, grammar, mistakes = []) => ({ skill: 'writing2', date, mistakes, scores: { task: 6, coherence: 6, lexical: 6, grammar } });
 
@@ -37,4 +39,11 @@ test('import rejects foreign or broken files', () => {
   for (const bad of [null, [], {}, { version: 1, logs: [{}], done: {} }]) assert.throws(() => L.parseState(bad));
   const ok = { ...L.emptyState(), logs: [w('2027-01-01', 6)] };
   assert.deepEqual(L.parseState(JSON.parse(JSON.stringify(ok))), ok);
+});
+
+test('library tags match Writing mistakes and every mistake has an entry', () => {
+  const keys = Object.keys(MISTAKES.writing2);
+  const used = Object.values(LIBRARY).flat().flatMap((x) => x.tags);
+  assert.deepEqual(used.filter((t) => !keys.includes(t)), []);
+  assert.deepEqual(keys.filter((k) => !used.includes(k)), []);
 });

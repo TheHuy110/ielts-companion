@@ -1,4 +1,5 @@
 import { CRITERIA, LINKS, MISTAKES, SKILLS } from './content.js';
+import { LIBRARY } from './library.js';
 import * as L from './logic.js';
 
 const KEY = 'ielts-companion';
@@ -143,9 +144,35 @@ function feedback() {
         : el('table', {}, L.criterionAverages(state.logs, skills).map((c) =>
           el('tr', {}, el('th', {}, c.label), el('td', { class: c.avg < target ? 'below' : 'met' }, c.avg.toFixed(1))))),
       mistakes.length ? [el('h3', {}, 'Repeated mistakes'), el('ul', {}, mistakes.map((m) =>
-        el('li', {}, el('strong', {}, `${m.label} (${m.count} of ${m.of})`), el('br'), m.tip)))] : null,
+        el('li', {}, el('strong', {}, `${m.label} (${m.count} of ${m.of})`), el('br'), m.tip,
+        goal === 'writing' && [' ', el('a', { href: '#library', onclick: () => { libTag = m.key; } }, 'See in Library')])))] : null,
       steps.length ? [el('h3', {}, 'Practise next'), el('ul', {}, steps.map((s) => el('li', {}, s)))] : null);
   });
+}
+
+let libTag = '';
+
+function library() {
+  const match = (list) => list.filter((x) => !libTag || x.tags.includes(libTag));
+  const where = { writing1: 'Task 1', writing2: 'Task 2', both: 'Task 1 and 2' };
+  const item = (title, ...lines) => el('li', {}, el('strong', {}, title), lines);
+  const group = (title, list, draw) => list.length && card(`${title} (${list.length})`,
+    el('ul', { class: 'library' }, list.map(draw)));
+  const filter = el('label', {}, 'Show entries for',
+    el('select', { onchange: (e) => { libTag = e.target.value; render(); } },
+      el('option', { value: '' }, 'All mistakes'),
+      Object.entries(MISTAKES.writing2).map(([k, [label]]) => el('option', { value: k, selected: k === libTag }, label))));
+  const phrase = (p) => item(p.function, el('br'), p.pattern, el('small', {}, p.example),
+    p.caution && el('small', {}, `Careful: ${p.caution}`));
+
+  return [
+    card('Writing library', filter),
+    group('Traps', match(LIBRARY.traps), (t) => item(t.title, el('small', {}, `${where[t.task]} · ${t.why}`),
+      el('div', {}, `Weak: ${t.bad}`), el('div', {}, `Better: ${t.good}`))),
+    group('Tips', match(LIBRARY.tips), (t) => item(t.title, el('small', {}, where[t.task]), el('div', {}, t.how))),
+    group('Task 1 phrases', match(LIBRARY.phrases).filter((p) => p.task === 'writing1'), phrase),
+    group('Task 2 phrases', match(LIBRARY.phrases).filter((p) => p.task === 'writing2'), phrase),
+  ];
 }
 
 function settings() {
@@ -201,7 +228,7 @@ function settings() {
   return [card('Goals', goals), card('Daily reminder', ...reminder), card('Backup', ...backup)];
 }
 
-const VIEWS = { today, log: logView, feedback, settings };
+const VIEWS = { today, log: logView, feedback, library, settings };
 
 function render() {
   const name = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'today';

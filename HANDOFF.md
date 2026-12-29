@@ -5,6 +5,7 @@ Personal IELTS Academic companion site, target band 7-8. One user, one Windows d
 
 ## Done
 - Phase 1: Today (weekly plan, streak, baseline), Log, Feedback, goals, backup, calendar reminder.
+- Phase 2: Writing library (traps, tips, phrases), linked from Feedback.
 - examinai tried on one Writing Task 2 essay: two runs, all 6s except grammar 7 on the second.
 
 ## Blockers
@@ -17,5 +18,4 @@ Personal IELTS Academic companion site, target band 7-8. One user, one Windows d
 
 ## Next step
 1. Log the baseline week (user).
-2. Phase 2: library of tips, traps and flexible paragraph phrases.
-3. Phase 3: Speaking record-and-grade with Gemini (own API key kept in the browser; pronunciation scoring needs testing).
+2. Phase 3: Speaking record-and-grade with Gemini (own API key kept in the browser; pronunciation scoring needs testing).

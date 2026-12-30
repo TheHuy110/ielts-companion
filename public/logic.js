@@ -117,3 +117,13 @@ export function parseState(data) {
   if (!Object.values(data.done).every(Array.isArray)) bad();
   return { ...emptyState(), ...data, goals: { ...emptyState().goals, ...data.goals } };
 }
+
+export const PAGES = ['today', 'writing', 'speaking', 'reading', 'listening', 'progress', 'settings'];
+const OLD_PAGES = { log: 'progress', feedback: 'progress', library: 'writing' };
+
+// "#writing/fix/overview" -> { page: 'writing', parts: ['fix', 'overview'] }
+export function parseRoute(hash) {
+  const [name, ...parts] = hash.replace(/^#/, '').split('/');
+  const page = OLD_PAGES[name] || name;
+  return { page: PAGES.includes(page) ? page : 'today', parts };
+}

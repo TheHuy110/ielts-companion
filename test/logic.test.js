@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as L from '../public/logic.js';
 import { LIBRARY } from '../public/library.js';
-import { MISTAKES } from '../public/content.js';
+import { GOTO, MISTAKES, PLAN, TYPES } from '../public/content.js';
 
 const w = (date, grammar, mistakes = []) => ({ skill: 'writing2', date, mistakes, scores: { task: 6, coherence: 6, lexical: 6, grammar } });
 
@@ -46,4 +46,17 @@ test('library tags match Writing mistakes and every mistake has an entry', () =>
   const used = Object.values(LIBRARY).flat().flatMap((x) => x.tags);
   assert.deepEqual(used.filter((t) => !keys.includes(t)), []);
   assert.deepEqual(keys.filter((k) => !used.includes(k)), []);
+});
+
+test('every strategy and model answer has a Writing page, and every Today task has a target', () => {
+  assert.deepEqual(TYPES.map((t) => t.strategy).sort(), LIBRARY.strategies.map((s) => s.title).sort());
+  assert.deepEqual(TYPES.map((t) => t.sample).filter(Boolean).sort(), LIBRARY.samples.map((s) => s.title).sort());
+  for (const [id] of PLAN.flat()) assert.ok(L.PAGES.includes(L.parseRoute(GOTO[id]).page) && GOTO[id], id);
+});
+
+test('routes keep old links working', () => {
+  assert.equal(L.parseRoute('#library').page, 'writing');
+  assert.equal(L.parseRoute('#log').page, 'progress');
+  assert.equal(L.parseRoute('#nope').page, 'today');
+  assert.deepEqual(L.parseRoute('#writing/fix/overview').parts, ['fix', 'overview']);
 });

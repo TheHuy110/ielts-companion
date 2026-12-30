@@ -79,3 +79,31 @@ export const CRITERION_TIPS = {
   fluency: 'Keep talking with reasons and examples rather than restarting sentences.',
   pronunciation: 'Work on word stress and clear endings.',
 };
+
+// Writing sidebar. strategy and sample are titles in writing.js; the tests check they resolve.
+const type = (id, task, label, strategy, sample) => ({ id, task, label, strategy, sample });
+export const TYPES = [
+  type('task1', 'writing1', 'Every Task 1', 'Every Task 1 (20 minutes)'),
+  type('line', 'writing1', 'Line graph', 'Line graph', 'Line graph'),
+  type('bar-table', 'writing1', 'Bar chart or table', 'Bar chart or table', 'Table'),
+  type('pie', 'writing1', 'Pie charts', 'Pie charts'),
+  type('process', 'writing1', 'Process diagram', 'Process diagram', 'Process diagram'),
+  type('map', 'writing1', 'Map', 'Map', 'Map'),
+  type('two-visuals', 'writing1', 'Two visuals', 'Two different visuals'),
+  type('task2', 'writing2', 'Every Task 2', 'Every Task 2 (40 minutes)'),
+  type('opinion', 'writing2', 'Opinion', 'Opinion (to what extent do you agree)', 'Opinion'),
+  type('discuss', 'writing2', 'Discuss both views', 'Discuss both views and give your opinion', 'Discuss both views'),
+  type('advantages', 'writing2', 'Advantages and disadvantages', 'Advantages and disadvantages'),
+  type('problem', 'writing2', 'Problem and solution', 'Problem (or cause) and solution', 'Problem and solution'),
+  type('two-part', 'writing2', 'Two-part question', 'Two-part question', 'Two-part question'),
+];
+
+// Skills without their own material yet: official practice link plus the log form.
+export const PRACTICE = { speaking: 'examinai', reading: 'idp', listening: 'idp' };
+
+// Where each Today task leads inside the site.
+export const GOTO = {
+  review: 'progress', w2: 'writing/task2', 'w2-feedback': 'writing/task2', reading: 'reading', 'reading-log': 'reading',
+  rewrite: 'progress', 'rewrite-check': 'progress', w1: 'writing/task1', speaking: 'speaking',
+  listening: 'listening', 'listening-log': 'listening', 'w2-timed': 'writing/task2', 'w2-timed-feedback': 'writing/task2',
+};

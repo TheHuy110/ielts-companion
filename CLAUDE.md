@@ -13,3 +13,4 @@ Static HTML/CSS/JS in `public/`, no build step, no dependencies. `npm test` runs
 - Keep pure logic in `public/logic.js` so it stays testable without a browser.
 - Changing the saved data shape needs a `version` bump and a migration in `parseState`.
 - Hosted on GitHub Pages under a subpath: keep asset paths relative and localStorage keys prefixed `ielts-companion`.
+- Navigation is one tab per skill (Learn, Practise, Check, Log); add material as data (`TYPES` in `content.js`), not new top-level tabs.

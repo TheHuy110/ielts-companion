@@ -1,4 +1,4 @@
-import { CRITERIA, LINKS, MISTAKES, SKILLS } from './content.js';
+import { CRITERIA, GOTO, LINKS, MISTAKES, PRACTICE, SKILLS, TYPES } from './content.js';
 import { LIBRARY } from './library.js';
 import { OFFICIAL } from './writing.js';
 import * as L from './logic.js';
@@ -71,45 +71,39 @@ function today() {
             },
           }),
           el('span', {}, label)),
-        key && link(key))))),
+        el('span', { class: 'actions' }, el('a', { href: `#${GOTO[id]}` }, 'Go'), key && link(key)))))),
     missing.length && card('Baseline', el('p', {}, `Still to log once: ${missing.join(', ')}.`)),
   ];
 }
 
-let logSkill = 'writing2';
-
-function logView() {
-  const form = el('form', {
+function logForm(skill) {
+  return el('form', {
     onsubmit: (e) => {
       e.preventDefault();
       const data = new FormData(e.target);
-      const entry = { skill: logSkill, date: data.get('date'), mistakes: data.getAll('mistake'), note: data.get('note').trim() };
-      if (CRITERIA[logSkill]) {
+      const entry = { skill, date: data.get('date'), mistakes: data.getAll('mistake'), note: data.get('note').trim() };
+      if (CRITERIA[skill]) {
         entry.scores = {};
-        for (const key of Object.keys(CRITERIA[logSkill])) if (data.get(key)) entry.scores[key] = Number(data.get(key));
+        for (const key of Object.keys(CRITERIA[skill])) if (data.get(key)) entry.scores[key] = Number(data.get(key));
         if (!Object.keys(entry.scores).length) return alert('Enter at least one score.');
       } else {
         entry.raw = Number(data.get('raw'));
       }
       state.logs.push(entry);
       save();
-      location.hash = '#feedback';
+      location.hash = '#progress';
     },
   },
-  el('label', {}, 'Skill', el('select', { onchange: (e) => { logSkill = e.target.value; render(); } },
-    Object.entries(SKILLS).map(([k, v]) => el('option', { value: k, selected: k === logSkill }, v)))),
   el('label', {}, 'Date', el('input', { type: 'date', name: 'date', value: L.dateKey(new Date()), required: true })),
-  CRITERIA[logSkill]
-    ? el('div', { class: 'grid' }, Object.entries(CRITERIA[logSkill]).map(([key, label]) =>
-      el('label', {}, label, el('input', { type: 'number', name: key, min: 0, max: 9, step: 0.5, required: logSkill !== 'speaking' }))))
+  CRITERIA[skill]
+    ? el('div', { class: 'grid' }, Object.entries(CRITERIA[skill]).map(([key, label]) =>
+      el('label', {}, label, el('input', { type: 'number', name: key, min: 0, max: 9, step: 0.5, required: skill !== 'speaking' }))))
     : el('label', {}, 'Correct answers out of 40', el('input', { type: 'number', name: 'raw', min: 0, max: 40, step: 1, required: true })),
   el('fieldset', {}, el('legend', {}, 'What went wrong?'),
-    Object.entries(MISTAKES[logSkill]).map(([key, [label]]) =>
+    Object.entries(MISTAKES[skill]).map(([key, [label]]) =>
       el('label', { class: 'chip' }, el('input', { type: 'checkbox', name: 'mistake', value: key }), el('span', {}, label)))),
   el('label', {}, 'Note (optional)', el('textarea', { name: 'note', rows: 2 })),
   el('button', {}, 'Save result'));
-
-  return [card('Log a result', form), history()];
 }
 
 function history() {
@@ -129,10 +123,10 @@ function history() {
     }, 'Delete')))));
 }
 
-function feedback() {
+function progress() {
   const groups = [['Writing', ['writing2', 'writing1'], 'writing'], ['Reading', ['reading'], 'reading'],
     ['Listening', ['listening'], 'listening'], ['Speaking', ['speaking'], 'speaking']];
-  return groups.map(([title, skills, goal]) => {
+  return [...groups.map(([title, skills, goal]) => {
     if (!state.logs.some((l) => skills.includes(l.skill))) return card(title, el('p', { class: 'muted' }, 'No results logged yet.'));
     const target = state.goals[goal];
     const raw = CRITERIA[skills[0]] ? null : L.rawAverage(state.logs, skills[0]);
@@ -146,58 +140,88 @@ function feedback() {
           el('tr', {}, el('th', {}, c.label), el('td', { class: c.avg < target ? 'below' : 'met' }, c.avg.toFixed(1))))),
       mistakes.length ? [el('h3', {}, 'Repeated mistakes'), el('ul', {}, mistakes.map((m) =>
         el('li', {}, el('strong', {}, `${m.label} (${m.count} of ${m.of})`), el('br'), m.tip,
-        goal === 'writing' && [' ', el('a', { href: '#library', onclick: () => { libTag = m.key; libSection = 'traps'; } }, 'See in Library')])))] : null,
+        goal === 'writing' && [' ', el('a', { href: `#writing/fix/${m.key}` }, 'How to fix')])))] : null,
       steps.length ? [el('h3', {}, 'Practise next'), el('ul', {}, steps.map((s) => el('li', {}, s)))] : null);
-  });
+  }), history()];
 }
 
-let libTag = '';
-let libSection = 'strategies';
-const SECTIONS = { strategies: 'Strategies', checklist: 'Checklist', samples: 'Samples', topics: 'Topics', phrases: 'Phrases', traps: 'Traps', tips: 'Tips' };
+const WHERE = { writing1: 'Task 1', writing2: 'Task 2', both: 'Task 1 and 2' };
+const item = (title, ...lines) => el('li', {}, el('strong', {}, title), lines);
+const list = (rows, draw) => el('ul', { class: 'library' }, rows.map(draw));
+const fold = (title, ...body) => el('details', {}, el('summary', {}, title), ...body);
+const steps = (s) => el('ul', {}, s.steps.map((x) => el('li', {}, x)));
+const anchor = (href, text) => el('a', { href, target: '_blank', rel: 'noopener' }, text);
 
-function library() {
-  const match = (list) => list.filter((x) => !libTag || x.tags.includes(libTag));
-  const where = { writing1: 'Task 1', writing2: 'Task 2', both: 'Task 1 and 2' };
-  const item = (title, ...lines) => el('li', {}, el('strong', {}, title), lines);
-  const group = (title, list, draw) => list.length && card(`${title} (${list.length})`,
-    el('ul', { class: 'library' }, list.map(draw)));
-  const fold = (title, ...body) => el('li', {}, el('details', {}, el('summary', {}, el('strong', {}, title)), ...body));
-  const select = (label, options, value, set) => el('label', {}, label,
-    el('select', { onchange: (e) => { set(e.target.value); render(); } },
-      options.map(([k, text]) => el('option', { value: k, selected: k === value }, text))));
-  const phrase = (p) => item(p.function, el('br'), p.pattern, el('small', {}, p.example),
-    p.caution && el('small', {}, `Careful: ${p.caution}`));
+const DRAW = {
+  strategies: (s) => item(s.title, steps(s)),
+  checklist: (c) => item(c.title, el('div', {}, c.how)),
+  samples: (m) => el('li', {}, fold(`Model answer: ${m.title}`,
+    el('p', { class: 'muted' }, m.prompt), m.text.map((x) => el('p', {}, x)),
+    el('small', {}, `Why it works: ${m.why} AI-written with invented data; not examiner-marked.`))),
+  topics: (t) => el('li', {}, fold(t.title,
+    el('ul', {}, t.ideas.map((x) => el('li', {}, x))), el('small', {}, t.words.join(' · ')))),
+  phrases: (p) => item(p.function, el('br'), p.pattern, el('small', {}, p.example),
+    p.caution && el('small', {}, `Careful: ${p.caution}`)),
+  traps: (t) => item(t.title, el('small', {}, t.why), el('div', {}, `Weak: ${t.bad}`), el('div', {}, `Better: ${t.good}`)),
+  tips: (t) => item(t.title, el('div', {}, t.how)),
+};
 
-  const sections = {
-    strategies: () => group('Strategies', match(LIBRARY.strategies), (s) =>
-      fold(s.title, el('ul', {}, s.steps.map((x) => el('li', {}, x))))),
-    checklist: () => group('Before you submit', match(LIBRARY.checklist), (c) =>
-      item(c.title, el('small', {}, where[c.task]), el('div', {}, c.how))),
-    samples: () => [
-      card('Official samples', el('ul', {}, OFFICIAL.map(([text, href]) =>
-        el('li', {}, el('a', { href, target: '_blank', rel: 'noopener' }, text))))),
-      group('Model answers', match(LIBRARY.samples), (m) => fold(`${where[m.task]} · ${m.title}`,
-        el('p', { class: 'muted' }, m.prompt), m.text.map((x) => el('p', {}, x)),
-        el('small', {}, `Why it works: ${m.why} AI-written with invented data; not examiner-marked.`))),
-    ],
-    topics: () => group('Topic bank', match(LIBRARY.topics), (t) => fold(t.title,
-      el('ul', {}, t.ideas.map((x) => el('li', {}, x))), el('small', {}, t.words.join(' · ')))),
-    phrases: () => [
-      group('Task 1 phrases', match(LIBRARY.phrases).filter((p) => p.task === 'writing1'), phrase),
-      group('Task 2 phrases', match(LIBRARY.phrases).filter((p) => p.task === 'writing2'), phrase),
-    ],
-    traps: () => group('Traps', match(LIBRARY.traps), (t) => item(t.title, el('small', {}, `${where[t.task]} · ${t.why}`),
-      el('div', {}, `Weak: ${t.bad}`), el('div', {}, `Better: ${t.good}`))),
-    tips: () => group('Tips', match(LIBRARY.tips), (t) => item(t.title, el('small', {}, where[t.task]), el('div', {}, t.how))),
-  };
+const folded = (title, key, rows) => rows.length > 0 && fold(`${title} (${rows.length})`, list(rows, DRAW[key]));
 
-  const body = [sections[libSection]()].flat().filter(Boolean);
+// Everything tagged with one mistake, reached from Progress.
+function fixList(tag) {
+  const names = { strategies: 'Strategies', checklist: 'Checklist', samples: 'Model answers', topics: 'Topic ideas', phrases: 'Phrases', traps: 'Traps', tips: 'Tips' };
   return [
-    card('Writing library',
-      select('Section', Object.entries(SECTIONS), libSection, (v) => { libSection = v; }),
-      select('Show entries for', [['', 'All mistakes'], ...Object.entries(MISTAKES.writing2).map(([k, [label]]) => [k, label])],
-        libTag, (v) => { libTag = v; })),
-    body.length ? body : card('Nothing here', el('p', { class: 'muted' }, 'No entry in this section for that mistake.')),
+    card(`Fix: ${MISTAKES.writing2[tag][0]}`, el('p', {}, MISTAKES.writing2[tag][1])),
+    ...Object.entries(names).map(([key, name]) => {
+      const rows = LIBRARY[key].filter((x) => x.tags.includes(tag));
+      return rows.length ? card(name, list(rows, DRAW[key])) : null;
+    }),
+  ];
+}
+
+function typePage(type) {
+  const task = type.task;
+  const forTask = (key) => LIBRARY[key].filter((x) => x.task === task || x.task === 'both');
+  const strategy = LIBRARY.strategies.find((s) => s.title === type.strategy);
+  const general = TYPES.find((t) => t.task === task);
+  const sample = LIBRARY.samples.find((m) => m.task === task && m.title === type.sample);
+  // The "Every Task" page lists all model answers for that task.
+  const samples = type === general ? forTask('samples') : sample ? [sample] : [];
+  return [
+    card(`1. Learn: ${type.label}`, steps(strategy),
+      type !== general && el('p', {}, el('a', { href: `#writing/${general.id}` }, `Timing and plan for ${general.label.toLowerCase()}`))),
+    card('2. Practise',
+      folded('Phrases', 'phrases', forTask('phrases')),
+      task === 'writing2' && folded('Topic ideas', 'topics', LIBRARY.topics),
+      samples.length ? list(samples, DRAW.samples) : el('p', { class: 'muted' }, 'No model answer for this type yet.'),
+      el('p', {}, OFFICIAL.map(([text, href]) => el('small', {}, anchor(href, text))))),
+    card('3. Check', list(forTask('checklist'), DRAW.checklist),
+      folded('Traps', 'traps', forTask('traps')),
+      folded('Tips', 'tips', forTask('tips'))),
+    card(`4. Log this ${WHERE[task]}`, el('p', {}, link('examinai')), logForm(task)),
+  ];
+}
+
+let lastType = 'task2';
+
+function writing([first, tag]) {
+  const fixing = first === 'fix' && MISTAKES.writing2[tag];
+  const type = TYPES.find((t) => t.id === first) || TYPES.find((t) => t.id === lastType);
+  if (!fixing) lastType = type.id;
+  const menu = el('nav', { class: 'side', 'aria-label': 'Question types' }, ['writing2', 'writing1'].map((task) => [
+    el('h3', {}, WHERE[task]),
+    TYPES.filter((t) => t.task === task).map((t) =>
+      el('a', { href: `#writing/${t.id}`, 'aria-current': !fixing && t === type && 'page' }, t.label)),
+  ]).flat(2));
+  return el('div', { class: 'split' }, menu, el('div', {}, (fixing ? fixList(tag) : typePage(type)).filter(Boolean)));
+}
+
+function practice(skill) {
+  return [
+    card(`${SKILLS[skill]} practice`, el('p', {}, link(PRACTICE[skill])),
+      el('p', { class: 'muted' }, 'Practise there, then log the result below.')),
+    card('Log a result', logForm(skill)),
   ];
 }
 
@@ -254,17 +278,22 @@ function settings() {
   return [card('Goals', goals), card('Daily reminder', ...reminder), card('Backup', ...backup)];
 }
 
-const VIEWS = { today, log: logView, feedback, library, settings };
+const VIEWS = {
+  today, writing, progress, settings,
+  speaking: () => practice('speaking'),
+  reading: () => practice('reading'),
+  listening: () => practice('listening'),
+};
 
 function render() {
-  const name = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'today';
-  view.replaceChildren(...VIEWS[name]().flat().filter(Boolean));
-  for (const a of document.querySelectorAll('#nav a')) a.toggleAttribute('aria-current', a.hash === `#${name}`);
+  const { page, parts } = L.parseRoute(location.hash);
+  view.replaceChildren(...[VIEWS[page](parts)].flat().filter(Boolean));
+  for (const a of document.querySelectorAll('#nav a')) a.toggleAttribute('aria-current', a.hash === `#${page}`);
 }
 
-addEventListener('hashchange', render);
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
 // Another tab saved: reload so this tab does not overwrite it.
 addEventListener('storage', (e) => { if (e.key === KEY) { state = load(); render(); } });
 // Roll over to the new day when the tab is left open overnight.
-document.addEventListener('visibilitychange', () => { if (!document.hidden && ['', '#today'].includes(location.hash)) render(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && L.parseRoute(location.hash).page === 'today') render(); });
 render();

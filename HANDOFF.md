@@ -8,6 +8,7 @@ Personal IELTS Academic companion site, target band 7-8. One user, one Windows d
 - Phase 2: Writing library (traps, tips, phrases), linked from Feedback.
 - Added 2026-12-30: strategies, checklist, 8 model answers, topic bank (`public/writing.js`).
 - examinai tried on one Writing Task 2 essay: two runs, all 6s except grammar 7 on the second.
+- 2026-12-30: reorganised into skill tabs; Writing pages per question type.
 
 ## Blockers
 - None. User to confirm the live site.
@@ -18,5 +19,5 @@ Personal IELTS Academic companion site, target band 7-8. One user, one Windows d
 - Sync, login, database (one device only).
 
 ## Next step
-1. Use the library; log results as you go (no baseline week done).
-2. Improve phases 1 and 2 (discuss first). Phase 3 (Speaking with Gemini) is parked.
+1. Use the new layout; note anything still hard to find.
+2. Speaking, Reading, Listening material (discuss first). Speaking recorder is parked.

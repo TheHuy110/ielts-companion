@@ -1,7 +1,12 @@
-import { CRITERIA, GOTO, LINKS, MISTAKES, PRACTICE, SKILLS, TYPES } from './content.js';
+import { CRITERIA, GOTO, LINKS, MISTAKES, PARTS, PRACTICE, SKILLS, TYPES } from './content.js';
 import { LIBRARY } from './library.js';
+import listening from './listening.js';
+import reading from './reading.js';
+import speaking from './speaking.js';
 import { OFFICIAL } from './writing.js';
 import * as L from './logic.js';
+
+const MATERIAL = { speaking, reading, listening };
 
 const KEY = 'ielts-companion';
 const view = document.getElementById('view');
@@ -140,14 +145,14 @@ function progress() {
           el('tr', {}, el('th', {}, c.label), el('td', { class: c.avg < target ? 'below' : 'met' }, c.avg.toFixed(1))))),
       mistakes.length ? [el('h3', {}, 'Repeated mistakes'), el('ul', {}, mistakes.map((m) =>
         el('li', {}, el('strong', {}, `${m.label} (${m.count} of ${m.of})`), el('br'), m.tip,
-        goal === 'writing' && [' ', el('a', { href: `#writing/fix/${m.key}` }, 'How to fix')])))] : null,
+        ' ', el('a', { href: `#${goal}/fix/${m.key}` }, 'How to fix'))))] : null,
       steps.length ? [el('h3', {}, 'Practise next'), el('ul', {}, steps.map((s) => el('li', {}, s)))] : null);
   }), history()];
 }
 
 const WHERE = { writing1: 'Task 1', writing2: 'Task 2', both: 'Task 1 and 2' };
 const item = (title, ...lines) => el('li', {}, el('strong', {}, title), lines);
-const list = (rows, draw) => el('ul', { class: 'library' }, rows.map(draw));
+const list = (rows, draw) => el('ul', { class: 'library' }, rows.map((x) => draw(x)));
 const fold = (title, ...body) => el('details', {}, el('summary', {}, title), ...body);
 const steps = (s) => el('ul', {}, s.steps.map((x) => el('li', {}, x)));
 const anchor = (href, text) => el('a', { href, target: '_blank', rel: 'noopener' }, text);
@@ -155,8 +160,8 @@ const anchor = (href, text) => el('a', { href, target: '_blank', rel: 'noopener'
 const DRAW = {
   strategies: (s) => item(s.title, steps(s)),
   checklist: (c) => item(c.title, el('div', {}, c.how)),
-  samples: (m) => el('li', {}, fold(`Model answer: ${m.title}`,
-    el('p', { class: 'muted' }, m.prompt), m.text.map((x) => el('p', {}, x)),
+  samples: (m, label = 'Model answer') => el('li', {}, fold(`${label}: ${m.title}`,
+    el('p', { class: 'muted pre' }, m.prompt), m.text.map((x) => el('p', { class: 'pre' }, x)),
     el('small', {}, `Why it works: ${m.why} AI-written with invented data; not examiner-marked.`))),
   topics: (t) => el('li', {}, fold(t.title,
     el('ul', {}, t.ideas.map((x) => el('li', {}, x))), el('small', {}, t.words.join(' · ')))),
@@ -175,7 +180,7 @@ function fixList(tag) {
     card(`Fix: ${MISTAKES.writing2[tag][0]}`, el('p', {}, MISTAKES.writing2[tag][1])),
     ...Object.entries(names).map(([key, name]) => {
       const rows = LIBRARY[key].filter((x) => x.tags.includes(tag));
-      return rows.length ? card(name, list(rows, DRAW[key])) : null;
+      return rows.length ? card(name, list(rows, (x) => DRAW[key](x))) : null;
     }),
   ];
 }
@@ -217,12 +222,50 @@ function writing([first, tag]) {
   return el('div', { class: 'split' }, menu, el('div', {}, (fixing ? fixList(tag) : typePage(type)).filter(Boolean)));
 }
 
-function practice(skill) {
+const NAMES = { strategies: 'Strategies', checklist: 'Checklist', samples: 'Examples', topics: 'Topic ideas', phrases: 'Phrases', traps: 'Traps', tips: 'Tips' };
+
+function skillFix(skill, tag) {
   return [
-    card(`${SKILLS[skill]} practice`, el('p', {}, link(PRACTICE[skill])),
-      el('p', { class: 'muted' }, 'Practise there, then log the result below.')),
-    card('Log a result', logForm(skill)),
+    card(`Fix: ${MISTAKES[skill][tag][0]}`, el('p', {}, MISTAKES[skill][tag][1])),
+    ...Object.entries(NAMES).map(([key, name]) => {
+      const rows = MATERIAL[skill][key].filter((x) => x.tags.includes(tag));
+      const draw = key === 'samples' && skill !== 'speaking' ? (x) => DRAW.samples(x, 'Worked example') : DRAW[key];
+      return rows.length ? card(name, list(rows, draw)) : null;
+    }),
   ];
+}
+
+function partPage(skill, id, label) {
+  const data = MATERIAL[skill];
+  const pick = (key) => data[key].filter((x) => id === 'all' || x.type === id || x.type === 'all');
+  const own = data.strategies.find((s) => s.type === id);
+  const samples = data.samples.filter((x) => id === 'all' || x.type === id);
+  const sampleLabel = skill === 'speaking' ? 'Model answer' : 'Worked example';
+  return [
+    card(`1. Learn: ${label}`, steps(own),
+      id !== 'all' && el('p', {}, el('a', { href: `#${skill}/all` }, `${PARTS[skill][0][1]}: general strategy`))),
+    card('2. Practise',
+      folded('Phrases', 'phrases', pick('phrases')),
+      folded('Topic ideas', 'topics', data.topics),
+      samples.length ? list(samples, (x) => DRAW.samples(x, sampleLabel)) : null,
+      el('p', {}, link(PRACTICE[skill]))),
+    card('3. Check', list(pick('checklist'), DRAW.checklist),
+      folded('Traps', 'traps', pick('traps')),
+      folded('Tips', 'tips', pick('tips'))),
+    card('4. Log this session', logForm(skill)),
+  ];
+}
+
+const lastPart = {};
+
+function skillPage(skill, [first, tag]) {
+  const fixing = first === 'fix' && MISTAKES[skill][tag];
+  const find = (id) => PARTS[skill].find(([x]) => x === id);
+  const [id, label] = find(first) || find(lastPart[skill]) || PARTS[skill][0];
+  if (!fixing) lastPart[skill] = id;
+  const menu = el('nav', { class: 'side', 'aria-label': 'Question types' }, el('h3', {}, SKILLS[skill]),
+    PARTS[skill].map(([x, text]) => el('a', { href: `#${skill}/${x}`, 'aria-current': !fixing && x === id && 'page' }, text)));
+  return el('div', { class: 'split' }, menu, el('div', {}, (fixing ? skillFix(skill, tag) : partPage(skill, id, label)).filter(Boolean)));
 }
 
 function settings() {
@@ -280,9 +323,9 @@ function settings() {
 
 const VIEWS = {
   today, writing, progress, settings,
-  speaking: () => practice('speaking'),
-  reading: () => practice('reading'),
-  listening: () => practice('listening'),
+  speaking: (parts) => skillPage('speaking', parts),
+  reading: (parts) => skillPage('reading', parts),
+  listening: (parts) => skillPage('listening', parts),
 };
 
 function render() {

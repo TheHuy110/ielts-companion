@@ -10,6 +10,8 @@ Personal IELTS Academic companion site, target band 7-8. One user, one Windows d
 - examinai tried on one Writing Task 2 essay: two runs, all 6s except grammar 7 on the second.
 - 2026-12-30: reorganised into skill tabs; Writing pages per question type.
 
+- 2026-12-30: Speaking, Reading, Listening pages (`speaking.js`, `reading.js`, `listening.js`), Gemini draft audited.
+
 ## Blockers
 - None. User to confirm the live site.
 
@@ -20,4 +22,4 @@ Personal IELTS Academic companion site, target band 7-8. One user, one Windows d
 
 ## Next step
 1. Use the new layout; note anything still hard to find.
-2. Speaking, Reading, Listening material (discuss first). Speaking recorder is parked.
+2. Speaking recorder is parked.

@@ -8,9 +8,10 @@ Static HTML/CSS/JS in `public/`, no build step, no dependencies. `npm test` runs
 - Do not copy code from examinai (no license seen).
 
 # Learned Rules
-- Library entries (`public/library.js`, `public/writing.js`) are tagged with Writing `MISTAKES` keys; tests enforce it.
+- Material files in `public/` are tagged with their skill's `MISTAKES` keys; tests enforce it.
 - Use local dates (`dateKey`), never `toISOString()`, for day keys.
 - Keep pure logic in `public/logic.js` so it stays testable without a browser.
 - Changing the saved data shape needs a `version` bump and a migration in `parseState`.
 - Hosted on GitHub Pages under a subpath: keep asset paths relative and localStorage keys prefixed `ielts-companion`.
-- Navigation is one tab per skill (Learn, Practise, Check, Log); add material as data (`TYPES` in `content.js`), not new top-level tabs.
+- Navigation is one tab per skill (Learn, Practise, Check, Log); add material as data (`TYPES`/`PARTS` in `content.js`), not new top-level tabs.
+- IELTS is computer-delivered (paper ended mid-2026): no pencil or answer-sheet advice; say so in Gemini prompts.

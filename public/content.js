@@ -33,7 +33,7 @@ const WRITING = {
   memorised: ['Memorised phrases', 'Cut stock openers and endings. Start with a point about this question.'],
   agreement: ['Agreement or plurals', 'Spend 3 minutes at the end checking each verb with its subject and each uncountable noun.'],
   undeveloped: ['Idea not developed', 'After each point, say why it happens and give one result or example.'],
-  partial: ['Question not fully answered', 'Underline every part of the question and tick each one off in your plan.'],
+  partial: ['Question not fully answered', 'Highlight every part of the question and tick each one off in your plan.'],
   overview: ['Weak or missing overview', 'Task 1: add two sentences on the main trends or features, without detail figures.'],
   unclear: ['Unclear sentence', 'Split long sentences. One main idea each.'],
   repetition: ['Repeated words', 'Before writing, note two alternatives for the key words in the question.'],
@@ -98,7 +98,14 @@ export const TYPES = [
   type('two-part', 'writing2', 'Two-part question', 'Two-part question', 'Two-part question'),
 ];
 
-// Skills without their own material yet: official practice link plus the log form.
+// Sidebar for the other skills. 'all' shows everything; other pages show their own entries plus 'all'.
+export const PARTS = {
+  speaking: [['all', 'Every part'], ['part1', 'Part 1: Interview'], ['part2', 'Part 2: Long turn'], ['part3', 'Part 3: Discussion']],
+  reading: [['all', 'Every passage'], ['tfng', 'True / False / Not Given'], ['headings', 'Matching headings'], ['matching', 'Matching information'], ['mcq', 'Multiple choice'], ['completion', 'Completion'], ['short-answer', 'Short answer']],
+  listening: [['all', 'Every test'], ['form', 'Form and notes'], ['mcq', 'Multiple choice'], ['matching', 'Matching'], ['map', 'Map and plan'], ['completion', 'Sentence and summary']],
+};
+
+// Official practice site per skill.
 export const PRACTICE = { speaking: 'examinai', reading: 'idp', listening: 'idp' };
 
 // Where each Today task leads inside the site.

@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as L from '../public/logic.js';
 import { LIBRARY } from '../public/library.js';
-import { GOTO, MISTAKES, PLAN, TYPES } from '../public/content.js';
+import { GOTO, MISTAKES, PARTS, PLAN, TYPES } from '../public/content.js';
+import listening from '../public/listening.js';
+import reading from '../public/reading.js';
+import speaking from '../public/speaking.js';
 
 const w = (date, grammar, mistakes = []) => ({ skill: 'writing2', date, mistakes, scores: { task: 6, coherence: 6, lexical: 6, grammar } });
 
@@ -59,4 +62,16 @@ test('routes keep old links working', () => {
   assert.equal(L.parseRoute('#log').page, 'progress');
   assert.equal(L.parseRoute('#nope').page, 'today');
   assert.deepEqual(L.parseRoute('#writing/fix/overview').parts, ['fix', 'overview']);
+});
+
+test('skill material uses known tags and pages, with one strategy per page', () => {
+  for (const [skill, data] of Object.entries({ speaking, reading, listening })) {
+    const ids = PARTS[skill].map(([id]) => id);
+    const entries = Object.values(data).flat();
+    const tags = entries.flatMap((x) => x.tags);
+    assert.deepEqual(tags.filter((t) => !MISTAKES[skill][t]), [], skill);
+    assert.deepEqual(Object.keys(MISTAKES[skill]).filter((k) => !tags.includes(k)), [], skill);
+    assert.deepEqual(entries.filter((x) => x.type && !ids.includes(x.type)), [], skill);
+    assert.deepEqual(data.strategies.map((s) => s.type).sort(), [...ids].sort(), skill);
+  }
 });

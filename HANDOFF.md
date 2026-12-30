@@ -6,10 +6,11 @@ Personal IELTS Academic companion site, target band 7-8. One user, one Windows d
 ## Done
 - Phase 1: Today (weekly plan, streak, baseline), Log, Feedback, goals, backup, calendar reminder.
 - Phase 2: Writing library (traps, tips, phrases), linked from Feedback.
+- Added 2026-12-30: strategies, checklist, 8 model answers, topic bank (`public/writing.js`).
 - examinai tried on one Writing Task 2 essay: two runs, all 6s except grammar 7 on the second.
 
 ## Blockers
-- None. Pages source set to GitHub Actions; user to confirm the live site.
+- None. User to confirm the live site.
 
 ## Rejected ideas
 - Extending the old site; own mock tests first; leaderboard, lessons, beginner material.
@@ -17,5 +18,5 @@ Personal IELTS Academic companion site, target band 7-8. One user, one Windows d
 - Sync, login, database (one device only).
 
 ## Next step
-1. Log the baseline week (user).
+1. Use the library; log results as you go (no baseline week done).
 2. Improve phases 1 and 2 (discuss first). Phase 3 (Speaking with Gemini) is parked.

@@ -8,7 +8,7 @@ Static HTML/CSS/JS in `public/`, no build step, no dependencies. `npm test` runs
 - Do not copy code from examinai (no license seen).
 
 # Learned Rules
-- Library entries (`public/library.js`) are tagged with Writing `MISTAKES` keys; tests enforce it.
+- Library entries (`public/library.js`, `public/writing.js`) are tagged with Writing `MISTAKES` keys; tests enforce it.
 - Use local dates (`dateKey`), never `toISOString()`, for day keys.
 - Keep pure logic in `public/logic.js` so it stays testable without a browser.
 - Changing the saved data shape needs a `version` bump and a migration in `parseState`.

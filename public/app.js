@@ -1,5 +1,6 @@
 import { CRITERIA, LINKS, MISTAKES, SKILLS } from './content.js';
 import { LIBRARY } from './library.js';
+import { OFFICIAL } from './writing.js';
 import * as L from './logic.js';
 
 const KEY = 'ielts-companion';
@@ -145,12 +146,14 @@ function feedback() {
           el('tr', {}, el('th', {}, c.label), el('td', { class: c.avg < target ? 'below' : 'met' }, c.avg.toFixed(1))))),
       mistakes.length ? [el('h3', {}, 'Repeated mistakes'), el('ul', {}, mistakes.map((m) =>
         el('li', {}, el('strong', {}, `${m.label} (${m.count} of ${m.of})`), el('br'), m.tip,
-        goal === 'writing' && [' ', el('a', { href: '#library', onclick: () => { libTag = m.key; } }, 'See in Library')])))] : null,
+        goal === 'writing' && [' ', el('a', { href: '#library', onclick: () => { libTag = m.key; libSection = 'traps'; } }, 'See in Library')])))] : null,
       steps.length ? [el('h3', {}, 'Practise next'), el('ul', {}, steps.map((s) => el('li', {}, s)))] : null);
   });
 }
 
 let libTag = '';
+let libSection = 'strategies';
+const SECTIONS = { strategies: 'Strategies', checklist: 'Checklist', samples: 'Samples', topics: 'Topics', phrases: 'Phrases', traps: 'Traps', tips: 'Tips' };
 
 function library() {
   const match = (list) => list.filter((x) => !libTag || x.tags.includes(libTag));
@@ -158,20 +161,43 @@ function library() {
   const item = (title, ...lines) => el('li', {}, el('strong', {}, title), lines);
   const group = (title, list, draw) => list.length && card(`${title} (${list.length})`,
     el('ul', { class: 'library' }, list.map(draw)));
-  const filter = el('label', {}, 'Show entries for',
-    el('select', { onchange: (e) => { libTag = e.target.value; render(); } },
-      el('option', { value: '' }, 'All mistakes'),
-      Object.entries(MISTAKES.writing2).map(([k, [label]]) => el('option', { value: k, selected: k === libTag }, label))));
+  const fold = (title, ...body) => el('li', {}, el('details', {}, el('summary', {}, el('strong', {}, title)), ...body));
+  const select = (label, options, value, set) => el('label', {}, label,
+    el('select', { onchange: (e) => { set(e.target.value); render(); } },
+      options.map(([k, text]) => el('option', { value: k, selected: k === value }, text))));
   const phrase = (p) => item(p.function, el('br'), p.pattern, el('small', {}, p.example),
     p.caution && el('small', {}, `Careful: ${p.caution}`));
 
-  return [
-    card('Writing library', filter),
-    group('Traps', match(LIBRARY.traps), (t) => item(t.title, el('small', {}, `${where[t.task]} · ${t.why}`),
+  const sections = {
+    strategies: () => group('Strategies', match(LIBRARY.strategies), (s) =>
+      fold(s.title, el('ul', {}, s.steps.map((x) => el('li', {}, x))))),
+    checklist: () => group('Before you submit', match(LIBRARY.checklist), (c) =>
+      item(c.title, el('small', {}, where[c.task]), el('div', {}, c.how))),
+    samples: () => [
+      card('Official samples', el('ul', {}, OFFICIAL.map(([text, href]) =>
+        el('li', {}, el('a', { href, target: '_blank', rel: 'noopener' }, text))))),
+      group('Model answers', match(LIBRARY.samples), (m) => fold(`${where[m.task]} · ${m.title}`,
+        el('p', { class: 'muted' }, m.prompt), m.text.map((x) => el('p', {}, x)),
+        el('small', {}, `Why it works: ${m.why} AI-written with invented data; not examiner-marked.`))),
+    ],
+    topics: () => group('Topic bank', match(LIBRARY.topics), (t) => fold(t.title,
+      el('ul', {}, t.ideas.map((x) => el('li', {}, x))), el('small', {}, t.words.join(' · ')))),
+    phrases: () => [
+      group('Task 1 phrases', match(LIBRARY.phrases).filter((p) => p.task === 'writing1'), phrase),
+      group('Task 2 phrases', match(LIBRARY.phrases).filter((p) => p.task === 'writing2'), phrase),
+    ],
+    traps: () => group('Traps', match(LIBRARY.traps), (t) => item(t.title, el('small', {}, `${where[t.task]} · ${t.why}`),
       el('div', {}, `Weak: ${t.bad}`), el('div', {}, `Better: ${t.good}`))),
-    group('Tips', match(LIBRARY.tips), (t) => item(t.title, el('small', {}, where[t.task]), el('div', {}, t.how))),
-    group('Task 1 phrases', match(LIBRARY.phrases).filter((p) => p.task === 'writing1'), phrase),
-    group('Task 2 phrases', match(LIBRARY.phrases).filter((p) => p.task === 'writing2'), phrase),
+    tips: () => group('Tips', match(LIBRARY.tips), (t) => item(t.title, el('small', {}, where[t.task]), el('div', {}, t.how))),
+  };
+
+  const body = [sections[libSection]()].flat().filter(Boolean);
+  return [
+    card('Writing library',
+      select('Section', Object.entries(SECTIONS), libSection, (v) => { libSection = v; }),
+      select('Show entries for', [['', 'All mistakes'], ...Object.entries(MISTAKES.writing2).map(([k, [label]]) => [k, label])],
+        libTag, (v) => { libTag = v; })),
+    body.length ? body : card('Nothing here', el('p', { class: 'muted' }, 'No entry in this section for that mistake.')),
   ];
 }
 

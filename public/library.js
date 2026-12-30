@@ -1,5 +1,11 @@
 // Gemini draft, audited. tags are Writing keys from MISTAKES.
+import { CHECKLIST, SAMPLES, STRATEGIES, TOPICS } from './writing.js';
+
 export const LIBRARY = {
+  strategies: STRATEGIES,
+  checklist: CHECKLIST,
+  samples: SAMPLES,
+  topics: TOPICS,
   traps: [
     {"task": "writing1", "title": "Listing numbers instead of grouping trends", "why": "Reciting every data point reads like a raw table and shows weak synthesis, limiting Task Achievement.", "bad": "In 2010 it was 12%, in 2011 it was 14%, in 2012 it was 19%, and in 2013 it was 22%.", "good": "The figure climbed steadily from 12% in 2010 to 22% in 2013.", "tags": ["overview", "partial"]},
     {"task": "writing1", "title": "Omitting a clear overview", "why": "Band 7 asks for a clear overview of the main trends, differences or stages.", "bad": "The line graph shows sales in four countries. Country A started at 100 units.", "good": "Overall, sales rose in three countries while Country D experienced a gradual decline.", "tags": ["overview"]},
